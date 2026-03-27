@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Staff Directory | StaffHub</title>
+  <link rel="stylesheet" href="styles.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon"><i class="fas fa-graduation-cap"></i></div>
+    <div class="logo-text">Staff<span>Hub</span></div>
+  </div>
+  <nav class="sidebar-nav">
+    <a href="index.html" class="nav-item"><i class="fas fa-th-large"></i><span>Dashboard</span></a>
+    <a href="staff-list.html" class="nav-item active"><i class="fas fa-users"></i><span>Staff Directory</span></a>
+    <a href="add-staff.html" class="nav-item"><i class="fas fa-user-plus"></i><span>Add Staff</span></a>
+    <a href="departments.html" class="nav-item"><i class="fas fa-sitemap"></i><span>Departments</span></a>
+    <a href="reports.html" class="nav-item"><i class="fas fa-chart-bar"></i><span>Reports</span></a>
+    <a href="settings.html" class="nav-item"><i class="fas fa-cog"></i><span>Settings</span></a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="admin-info">
+      <div class="admin-avatar">A</div>
+      <div>
+        <div class="admin-name">Admin User</div>
+        <div class="admin-role">Super Admin</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<div class="main-content">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+      <div class="page-title">
+        <h1>Staff Directory</h1>
+        <p>Manage all college staff members</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="search-bar">
+        <i class="fas fa-search"></i>
+        <input type="text" id="searchInput" placeholder="Search staff..." oninput="filterStaff()"/>
+      </div>
+      <a href="add-staff.html" class="btn-primary"><i class="fas fa-plus"></i> Add Staff</a>
+    </div>
+  </header>
+
+  <div class="content-area">
+    <!-- Filters -->
+    <div class="filter-bar card">
+      <div class="filter-group">
+        <label>Department</label>
+        <select id="filterDept" onchange="filterStaff()">
+          <option value="">All Departments</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Type</label>
+        <select id="filterType" onchange="filterStaff()">
+          <option value="">All Types</option>
+          <option value="Faculty">Faculty</option>
+          <option value="Administrative">Administrative</option>
+          <option value="Technical">Technical</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Status</label>
+        <select id="filterStatus" onchange="filterStaff()">
+          <option value="">All Status</option>
+          <option value="Active">Active</option>
+          <option value="On Leave">On Leave</option>
+          <option value="Retired">Retired</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>View</label>
+        <div class="view-toggle">
+          <button id="gridViewBtn" class="view-btn active" onclick="setView('grid')"><i class="fas fa-th"></i></button>
+          <button id="listViewBtn" class="view-btn" onclick="setView('list')"><i class="fas fa-list"></i></button>
+        </div>
+      </div>
+      <div class="filter-info">
+        Showing <strong id="countDisplay">0</strong> staff members
+      </div>
+    </div>
+
+    <!-- Staff Grid -->
+    <div class="staff-grid" id="staffGrid"></div>
+
+    <!-- Staff Table (list view) -->
+    <div class="staff-table-wrap hidden" id="staffTable">
+      <table class="staff-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Employee ID</th>
+            <th>Department</th>
+            <th>Designation</th>
+            <th>Type</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="staffTableBody"></tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>
+let currentView = 'grid';
+let allStaff = [];
+
+document.addEventListener('DOMContentLoaded', () => {
+  allStaff = getStaff();
+  const depts = getDepartments();
+
+  const deptSel = document.getElementById('filterDept');
+  depts.forEach(d => {
+    deptSel.innerHTML += `<option value="${d.name}">${d.name}</option>`;
+  });
+
+  renderStaff(allStaff);
+});
+
+function filterStaff() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const dept = document.getElementById('filterDept').value;
+  const type = document.getElementById('filterType').value;
+  const status = document.getElementById('filterStatus').value;
+
+  const filtered = allStaff.filter(s => {
+    const matchQ = s.name.toLowerCase().includes(q) || s.employeeId.toLowerCase().includes(q) || s.email.toLowerCase().includes(q);
+    const matchDept = !dept || s.department === dept;
+    const matchType = !type || s.type === type;
+    const matchStatus = !status || s.status === status;
+    return matchQ && matchDept && matchType && matchStatus;
+  });
+  renderStaff(filtered);
+}
+
+function setView(view) {
+  currentView = view;
+  document.getElementById('staffGrid').classList.toggle('hidden', view !== 'grid');
+  document.getElementById('staffTable').classList.toggle('hidden', view !== 'list');
+  document.getElementById('gridViewBtn').classList.toggle('active', view === 'grid');
+  document.getElementById('listViewBtn').classList.toggle('active', view === 'list');
+  renderStaff(allStaff);
+  filterStaff();
+}
+
+function renderStaff(list) {
+  document.getElementById('countDisplay').textContent = list.length;
+
+  // Grid
+  const grid = document.getElementById('staffGrid');
+  grid.innerHTML = '';
+  list.forEach((s, i) => {
+    const card = document.createElement('div');
+    card.className = 'staff-card';
+    card.style.animationDelay = `${i * 0.05}s`;
+    card.innerHTML = `
+      <div class="staff-card-top">
+        <div class="sc-avatar" style="background:${stringToColor(s.name)}">${initials(s.name)}</div>
+        <span class="status-badge ${s.status.toLowerCase().replace(' ','-')}">${s.status}</span>
+      </div>
+      <div class="staff-card-body">
+        <h3>${s.name}</h3>
+        <p class="sc-desig">${s.designation}</p>
+        <p class="sc-dept"><i class="fas fa-building"></i> ${s.department}</p>
+        <p class="sc-id"><i class="fas fa-id-card"></i> ${s.employeeId}</p>
+      </div>
+      <div class="staff-card-footer">
+        <a href="staff-profile.html?id=${s.id}" class="sc-btn"><i class="fas fa-eye"></i> View</a>
+        <a href="edit-staff.html?id=${s.id}" class="sc-btn edit"><i class="fas fa-edit"></i> Edit</a>
+        <button class="sc-btn del" onclick="deleteStaff(${s.id}, event)"><i class="fas fa-trash"></i></button>
+      </div>`;
+    grid.appendChild(card);
+  });
+
+  // Table
+  const tbody = document.getElementById('staffTableBody');
+  tbody.innerHTML = '';
+  list.forEach(s => {
+    tbody.innerHTML += `
+      <tr>
+        <td>
+          <div class="table-staff-cell">
+            <div class="t-avatar" style="background:${stringToColor(s.name)}">${initials(s.name)}</div>
+            <div>
+              <div class="t-name">${s.name}</div>
+              <div class="t-email">${s.email}</div>
+            </div>
+          </div>
+        </td>
+        <td>${s.employeeId}</td>
+        <td>${s.department}</td>
+        <td>${s.designation}</td>
+        <td><span class="type-tag">${s.type}</span></td>
+        <td><span class="status-badge ${s.status.toLowerCase().replace(' ','-')}">${s.status}</span></td>
+        <td class="table-actions">
+          <a href="staff-profile.html?id=${s.id}" class="icon-btn" title="View"><i class="fas fa-eye"></i></a>
+          <a href="edit-staff.html?id=${s.id}" class="icon-btn edit" title="Edit"><i class="fas fa-edit"></i></a>
+          <button class="icon-btn del" onclick="deleteStaff(${s.id}, event)" title="Delete"><i class="fas fa-trash"></i></button>
+        </td>
+      </tr>`;
+  });
+}
+
+function deleteStaff(id, e) {
+  e.stopPropagation();
+  if(confirm('Are you sure you want to remove this staff member?')) {
+    let staff = getStaff();
+    staff = staff.filter(s => s.id !== id);
+    saveStaff(staff);
+    allStaff = staff;
+    filterStaff();
+    showToast('Staff member removed successfully', 'success');
+  }
+}
+</script>
+</body>
+</html>

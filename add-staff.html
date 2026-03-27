@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Add Staff | StaffHub</title>
+  <link rel="stylesheet" href="styles.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon"><i class="fas fa-graduation-cap"></i></div>
+    <div class="logo-text">Staff<span>Hub</span></div>
+  </div>
+  <nav class="sidebar-nav">
+    <a href="index.html" class="nav-item"><i class="fas fa-th-large"></i><span>Dashboard</span></a>
+    <a href="staff-list.html" class="nav-item"><i class="fas fa-users"></i><span>Staff Directory</span></a>
+    <a href="add-staff.html" class="nav-item active"><i class="fas fa-user-plus"></i><span>Add Staff</span></a>
+    <a href="departments.html" class="nav-item"><i class="fas fa-sitemap"></i><span>Departments</span></a>
+    <a href="reports.html" class="nav-item"><i class="fas fa-chart-bar"></i><span>Reports</span></a>
+    <a href="settings.html" class="nav-item"><i class="fas fa-cog"></i><span>Settings</span></a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="admin-info">
+      <div class="admin-avatar">A</div>
+      <div>
+        <div class="admin-name">Admin User</div>
+        <div class="admin-role">Super Admin</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<div class="main-content">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+      <div class="page-title">
+        <h1>Add New Staff</h1>
+        <p>Fill in the details to register a new staff member</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <a href="staff-list.html" class="btn-secondary"><i class="fas fa-arrow-left"></i> Back to Directory</a>
+    </div>
+  </header>
+
+  <div class="content-area">
+    <div class="form-layout">
+
+      <!-- Step Indicator -->
+      <div class="step-indicator">
+        <div class="step active" data-step="1"><span>1</span> Personal Info</div>
+        <div class="step-line"></div>
+        <div class="step" data-step="2"><span>2</span> Job Details</div>
+        <div class="step-line"></div>
+        <div class="step" data-step="3"><span>3</span> Qualifications</div>
+        <div class="step-line"></div>
+        <div class="step" data-step="4"><span>4</span> Review</div>
+      </div>
+
+      <!-- Step 1: Personal Info -->
+      <div class="form-step active card" id="step1">
+        <div class="form-section-title"><i class="fas fa-user"></i> Personal Information</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Full Name <span class="req">*</span></label>
+            <input type="text" id="name" placeholder="e.g. Dr. Priya Sharma"/>
+          </div>
+          <div class="form-group">
+            <label>Employee ID <span class="req">*</span></label>
+            <input type="text" id="employeeId" placeholder="e.g. EMP001"/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Date of Birth</label>
+            <input type="date" id="dob"/>
+          </div>
+          <div class="form-group">
+            <label>Gender</label>
+            <select id="gender">
+              <option value="">Select Gender</option>
+              <option>Male</option>
+              <option>Female</option>
+              <option>Other</option>
+              <option>Prefer not to say</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Email <span class="req">*</span></label>
+            <input type="email" id="email" placeholder="priya.sharma@college.edu"/>
+          </div>
+          <div class="form-group">
+            <label>Phone</label>
+            <input type="tel" id="phone" placeholder="+91 9876543210"/>
+          </div>
+        </div>
+        <div class="form-group full">
+          <label>Address</label>
+          <textarea id="address" rows="2" placeholder="Residential address..."></textarea>
+        </div>
+        <div class="form-nav">
+          <div></div>
+          <button class="btn-primary" onclick="goStep(2)">Next <i class="fas fa-arrow-right"></i></button>
+        </div>
+      </div>
+
+      <!-- Step 2: Job Details -->
+      <div class="form-step card hidden" id="step2">
+        <div class="form-section-title"><i class="fas fa-briefcase"></i> Job Details</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Department <span class="req">*</span></label>
+            <select id="department">
+              <option value="">Select Department</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Designation <span class="req">*</span></label>
+            <input type="text" id="designation" placeholder="e.g. Associate Professor"/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Staff Type <span class="req">*</span></label>
+            <select id="type">
+              <option value="">Select Type</option>
+              <option>Faculty</option>
+              <option>Administrative</option>
+              <option>Technical</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Employment Status</label>
+            <select id="status">
+              <option value="Active">Active</option>
+              <option value="On Leave">On Leave</option>
+              <option value="Retired">Retired</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Join Date <span class="req">*</span></label>
+            <input type="date" id="joinDate"/>
+          </div>
+          <div class="form-group">
+            <label>Salary (₹)</label>
+            <input type="number" id="salary" placeholder="e.g. 75000"/>
+          </div>
+        </div>
+        <div class="form-nav">
+          <button class="btn-secondary" onclick="goStep(1)"><i class="fas fa-arrow-left"></i> Back</button>
+          <button class="btn-primary" onclick="goStep(3)">Next <i class="fas fa-arrow-right"></i></button>
+        </div>
+      </div>
+
+      <!-- Step 3: Qualifications -->
+      <div class="form-step card hidden" id="step3">
+        <div class="form-section-title"><i class="fas fa-graduation-cap"></i> Qualifications & Expertise</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Highest Qualification</label>
+            <input type="text" id="qualification" placeholder="e.g. Ph.D in Computer Science"/>
+          </div>
+          <div class="form-group">
+            <label>Specialization</label>
+            <input type="text" id="specialization" placeholder="e.g. Machine Learning"/>
+          </div>
+        </div>
+        <div class="form-group full">
+          <label>Areas of Expertise (comma separated)</label>
+          <input type="text" id="expertise" placeholder="e.g. AI, Data Structures, Algorithms"/>
+        </div>
+        <div class="form-group full">
+          <label>Publications / Research (optional)</label>
+          <textarea id="publications" rows="3" placeholder="List research papers, books, or publications..."></textarea>
+        </div>
+        <div class="form-group full">
+          <label>Bio / About</label>
+          <textarea id="bio" rows="3" placeholder="Brief professional summary..."></textarea>
+        </div>
+        <div class="form-nav">
+          <button class="btn-secondary" onclick="goStep(2)"><i class="fas fa-arrow-left"></i> Back</button>
+          <button class="btn-primary" onclick="goStep(4)">Review <i class="fas fa-arrow-right"></i></button>
+        </div>
+      </div>
+
+      <!-- Step 4: Review -->
+      <div class="form-step card hidden" id="step4">
+        <div class="form-section-title"><i class="fas fa-check-circle"></i> Review & Submit</div>
+        <div class="review-grid" id="reviewGrid"></div>
+        <div class="form-nav">
+          <button class="btn-secondary" onclick="goStep(3)"><i class="fas fa-arrow-left"></i> Back</button>
+          <button class="btn-primary" onclick="submitForm()"><i class="fas fa-save"></i> Save Staff Member</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const depts = getDepartments();
+  const sel = document.getElementById('department');
+  depts.forEach(d => sel.innerHTML += `<option>${d.name}</option>`);
+  document.getElementById('joinDate').value = new Date().toISOString().split('T')[0];
+});
+
+function goStep(n) {
+  document.querySelectorAll('.form-step').forEach(s => s.classList.add('hidden'));
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active','done'));
+  document.getElementById('step' + n).classList.remove('hidden');
+  document.querySelectorAll('.step').forEach(s => {
+    const sn = parseInt(s.dataset.step);
+    if(sn < n) s.classList.add('done');
+    if(sn === n) s.classList.add('active');
+  });
+  if(n === 4) buildReview();
+}
+
+function buildReview() {
+  const fields = [
+    { label:'Full Name', id:'name' }, { label:'Employee ID', id:'employeeId' },
+    { label:'Email', id:'email' }, { label:'Phone', id:'phone' },
+    { label:'Date of Birth', id:'dob' }, { label:'Gender', id:'gender' },
+    { label:'Department', id:'department' }, { label:'Designation', id:'designation' },
+    { label:'Type', id:'type' }, { label:'Status', id:'status' },
+    { label:'Join Date', id:'joinDate' }, { label:'Salary', id:'salary' },
+    { label:'Qualification', id:'qualification' }, { label:'Specialization', id:'specialization' },
+    { label:'Expertise', id:'expertise' },
+  ];
+  const grid = document.getElementById('reviewGrid');
+  grid.innerHTML = '';
+  fields.forEach(f => {
+    const el = document.getElementById(f.id);
+    const val = el ? el.value : '';
+    grid.innerHTML += `<div class="review-row"><span class="rev-label">${f.label}</span><span class="rev-val">${val || '—'}</span></div>`;
+  });
+}
+
+function submitForm() {
+  const name = document.getElementById('name').value.trim();
+  const employeeId = document.getElementById('employeeId').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const department = document.getElementById('department').value;
+  const designation = document.getElementById('designation').value.trim();
+  const type = document.getElementById('type').value;
+
+  if(!name || !employeeId || !email || !department || !designation || !type) {
+    showToast('Please fill all required fields.', 'error'); return;
+  }
+
+  const staff = getStaff();
+  const newStaff = {
+    id: Date.now(),
+    name, employeeId, email,
+    phone: document.getElementById('phone').value,
+    dob: document.getElementById('dob').value,
+    gender: document.getElementById('gender').value,
+    address: document.getElementById('address').value,
+    department, designation, type,
+    status: document.getElementById('status').value || 'Active',
+    joinDate: document.getElementById('joinDate').value,
+    salary: document.getElementById('salary').value,
+    qualification: document.getElementById('qualification').value,
+    specialization: document.getElementById('specialization').value,
+    expertise: document.getElementById('expertise').value,
+    publications: document.getElementById('publications').value,
+    bio: document.getElementById('bio').value,
+  };
+
+  staff.push(newStaff);
+  saveStaff(staff);
+  showToast('Staff member added successfully!', 'success');
+  setTimeout(() => location.href = 'staff-list.html', 1200);
+}
+</script>
+</body>
+</html>

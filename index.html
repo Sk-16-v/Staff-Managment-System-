@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>StaffHub | College Staff Management</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon"><i class="fas fa-graduation-cap"></i></div>
+    <div class="logo-text">Staff<span>Hub</span></div>
+  </div>
+  <nav class="sidebar-nav">
+    <a href="index.html" class="nav-item active"><i class="fas fa-th-large"></i><span>Dashboard</span></a>
+    <a href="staff-list.html" class="nav-item"><i class="fas fa-users"></i><span>Staff Directory</span></a>
+    <a href="add-staff.html" class="nav-item"><i class="fas fa-user-plus"></i><span>Add Staff</span></a>
+    <a href="departments.html" class="nav-item"><i class="fas fa-sitemap"></i><span>Departments</span></a>
+    <a href="reports.html" class="nav-item"><i class="fas fa-chart-bar"></i><span>Reports</span></a>
+    <a href="settings.html" class="nav-item"><i class="fas fa-cog"></i><span>Settings</span></a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="admin-info">
+      <div class="admin-avatar">A</div>
+      <div>
+        <div class="admin-name">Admin User</div>
+        <div class="admin-role">Super Admin</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- Main Content -->
+<div class="main-content">
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+      <div class="page-title">
+        <h1>Dashboard</h1>
+        <p>Welcome back, Admin</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="search-bar">
+        <i class="fas fa-search"></i>
+        <input type="text" placeholder="Search staff, departments..." />
+      </div>
+      <div class="notif-btn"><i class="fas fa-bell"></i><span class="badge">3</span></div>
+    </div>
+  </header>
+
+  <!-- Dashboard Body -->
+  <div class="content-area">
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+      <div class="stat-card" style="--accent:#2C5F8A">
+        <div class="stat-icon"><i class="fas fa-users"></i></div>
+        <div class="stat-info">
+          <div class="stat-number" id="totalStaff">0</div>
+          <div class="stat-label">Total Staff</div>
+        </div>
+        <div class="stat-trend up"><i class="fas fa-arrow-up"></i> 12%</div>
+      </div>
+      <div class="stat-card" style="--accent:#1A7A5E">
+        <div class="stat-icon"><i class="fas fa-chalkboard-teacher"></i></div>
+        <div class="stat-info">
+          <div class="stat-number" id="totalFaculty">0</div>
+          <div class="stat-label">Faculty Members</div>
+        </div>
+        <div class="stat-trend up"><i class="fas fa-arrow-up"></i> 8%</div>
+      </div>
+      <div class="stat-card" style="--accent:#8A4A2C">
+        <div class="stat-icon"><i class="fas fa-sitemap"></i></div>
+        <div class="stat-info">
+          <div class="stat-number" id="totalDepts">0</div>
+          <div class="stat-label">Departments</div>
+        </div>
+        <div class="stat-trend neutral"><i class="fas fa-minus"></i> 0%</div>
+      </div>
+      <div class="stat-card" style="--accent:#6A2C8A">
+        <div class="stat-icon"><i class="fas fa-user-clock"></i></div>
+        <div class="stat-info">
+          <div class="stat-number" id="onLeave">0</div>
+          <div class="stat-label">On Leave</div>
+        </div>
+        <div class="stat-trend down"><i class="fas fa-arrow-down"></i> 3%</div>
+      </div>
+    </div>
+
+    <!-- Middle Grid -->
+    <div class="mid-grid">
+
+      <!-- Department Breakdown -->
+      <div class="card dept-breakdown">
+        <div class="card-header">
+          <h2>Department Breakdown</h2>
+          <a href="departments.html" class="card-link">View All</a>
+        </div>
+        <div class="dept-list" id="deptList"></div>
+      </div>
+
+      <!-- Recent Staff -->
+      <div class="card recent-staff">
+        <div class="card-header">
+          <h2>Recently Added</h2>
+          <a href="staff-list.html" class="card-link">View All</a>
+        </div>
+        <div class="recent-list" id="recentList"></div>
+      </div>
+
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="card quick-actions">
+      <div class="card-header"><h2>Quick Actions</h2></div>
+      <div class="actions-grid">
+        <a href="add-staff.html" class="action-btn">
+          <i class="fas fa-user-plus"></i>
+          <span>Add New Staff</span>
+        </a>
+        <a href="staff-list.html" class="action-btn">
+          <i class="fas fa-users"></i>
+          <span>Browse Directory</span>
+        </a>
+        <a href="departments.html" class="action-btn">
+          <i class="fas fa-sitemap"></i>
+          <span>Manage Departments</span>
+        </a>
+        <a href="reports.html" class="action-btn">
+          <i class="fas fa-file-export"></i>
+          <span>Export Reports</span>
+        </a>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const staff = getStaff();
+    const depts = getDepartments();
+
+    animateCounter('totalStaff', staff.length);
+    animateCounter('totalFaculty', staff.filter(s => s.type === 'Faculty').length);
+    animateCounter('totalDepts', depts.length);
+    animateCounter('onLeave', staff.filter(s => s.status === 'On Leave').length);
+
+    // Dept list
+    const deptCounts = {};
+    staff.forEach(s => { deptCounts[s.department] = (deptCounts[s.department] || 0) + 1; });
+    const deptEl = document.getElementById('deptList');
+    depts.forEach(d => {
+      const count = deptCounts[d.name] || 0;
+      const pct = staff.length ? Math.round((count / staff.length) * 100) : 0;
+      deptEl.innerHTML += `
+        <div class="dept-row">
+          <div class="dept-meta">
+            <span class="dept-name">${d.name}</span>
+            <span class="dept-count">${count} staff</span>
+          </div>
+          <div class="dept-bar-wrap"><div class="dept-bar" style="width:${pct}%;background:${d.color}"></div></div>
+        </div>`;
+    });
+
+    // Recent
+    const recent = [...staff].sort((a,b) => new Date(b.joinDate) - new Date(a.joinDate)).slice(0,5);
+    const recEl = document.getElementById('recentList');
+    recent.forEach(s => {
+      recEl.innerHTML += `
+        <div class="recent-item" onclick="location.href='staff-profile.html?id=${s.id}'">
+          <div class="recent-avatar" style="background:${stringToColor(s.name)}">${initials(s.name)}</div>
+          <div class="recent-info">
+            <div class="recent-name">${s.name}</div>
+            <div class="recent-dept">${s.department} · ${s.designation}</div>
+          </div>
+          <div class="recent-date">${formatDate(s.joinDate)}</div>
+        </div>`;
+    });
+  });
+</script>
+</body>
+</html>

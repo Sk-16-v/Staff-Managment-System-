@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Reports | StaffHub</title>
+  <link rel="stylesheet" href="styles.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon"><i class="fas fa-graduation-cap"></i></div>
+    <div class="logo-text">Staff<span>Hub</span></div>
+  </div>
+  <nav class="sidebar-nav">
+    <a href="index.html" class="nav-item"><i class="fas fa-th-large"></i><span>Dashboard</span></a>
+    <a href="staff-list.html" class="nav-item"><i class="fas fa-users"></i><span>Staff Directory</span></a>
+    <a href="add-staff.html" class="nav-item"><i class="fas fa-user-plus"></i><span>Add Staff</span></a>
+    <a href="departments.html" class="nav-item"><i class="fas fa-sitemap"></i><span>Departments</span></a>
+    <a href="reports.html" class="nav-item active"><i class="fas fa-chart-bar"></i><span>Reports</span></a>
+    <a href="settings.html" class="nav-item"><i class="fas fa-cog"></i><span>Settings</span></a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="admin-info">
+      <div class="admin-avatar">A</div>
+      <div>
+        <div class="admin-name">Admin User</div>
+        <div class="admin-role">Super Admin</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<div class="main-content">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+      <div class="page-title">
+        <h1>Reports</h1>
+        <p>Analytics and data exports</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button class="btn-primary" onclick="exportCSV()"><i class="fas fa-file-csv"></i> Export CSV</button>
+    </div>
+  </header>
+
+  <div class="content-area">
+    <!-- Summary Stats -->
+    <div class="stats-grid" id="reportStats"></div>
+
+    <!-- Charts Row -->
+    <div class="mid-grid">
+      <div class="card">
+        <div class="card-header"><h2>Staff by Department</h2></div>
+        <div class="chart-container" id="deptChart"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h2>Staff by Type</h2></div>
+        <div class="chart-container" id="typeChart"></div>
+      </div>
+    </div>
+
+    <!-- Full Table -->
+    <div class="card">
+      <div class="card-header">
+        <h2>Full Staff Report</h2>
+        <input type="text" id="repSearch" placeholder="Search..." oninput="filterReport()" style="padding:.5rem .8rem;border:1px solid var(--border);border-radius:6px;font-family:inherit;font-size:.85rem;background:var(--bg-secondary);color:var(--text)"/>
+      </div>
+      <div class="staff-table-wrap">
+        <table class="staff-table">
+          <thead><tr>
+            <th>Name</th><th>Employee ID</th><th>Department</th>
+            <th>Designation</th><th>Type</th><th>Status</th><th>Join Date</th>
+          </tr></thead>
+          <tbody id="reportTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>
+let reportData = [];
+
+document.addEventListener('DOMContentLoaded', () => {
+  reportData = getStaff();
+  const depts = getDepartments();
+
+  // Stats
+  const statsEl = document.getElementById('reportStats');
+  const types = ['Faculty','Administrative','Technical'];
+  const colors = ['#2C5F8A','#1A7A5E','#8A4A2C','#6A2C8A'];
+  const icons = ['fa-users','fa-chalkboard-teacher','fa-tools','fa-user-clock'];
+  const labels = ['Total Staff','Faculty','Administrative','Technical'];
+  const counts = [reportData.length, ...types.map(t => reportData.filter(s=>s.type===t).length)];
+  counts.forEach((c,i) => {
+    statsEl.innerHTML += `<div class="stat-card" style="--accent:${colors[i]}">
+      <div class="stat-icon"><i class="fas ${icons[i]}"></i></div>
+      <div class="stat-info"><div class="stat-number">${c}</div><div class="stat-label">${labels[i]}</div></div>
+    </div>`;
+  });
+
+  // Department Chart (pure CSS bar chart)
+  const deptCounts = {};
+  reportData.forEach(s => { deptCounts[s.department] = (deptCounts[s.department]||0)+1; });
+  const deptChart = document.getElementById('deptChart');
+  const maxD = Math.max(...Object.values(deptCounts), 1);
+  Object.entries(deptCounts).forEach(([name,count]) => {
+    const color = (depts.find(d=>d.name===name)||{}).color || '#2C5F8A';
+    deptChart.innerHTML += `
+      <div class="bar-row">
+        <div class="bar-label">${name}</div>
+        <div class="bar-track"><div class="bar-fill" style="width:${(count/maxD)*100}%;background:${color}"></div></div>
+        <div class="bar-val">${count}</div>
+      </div>`;
+  });
+
+  // Type Chart
+  const typeChart = document.getElementById('typeChart');
+  const typeTotals = types.map(t => ({ name:t, count: reportData.filter(s=>s.type===t).length }));
+  const maxT = Math.max(...typeTotals.map(t=>t.count), 1);
+  const typeColors = ['#2C5F8A','#1A7A5E','#8A4A2C'];
+  typeTotals.forEach((t,i) => {
+    typeChart.innerHTML += `
+      <div class="bar-row">
+        <div class="bar-label">${t.name}</div>
+        <div class="bar-track"><div class="bar-fill" style="width:${(t.count/maxT)*100}%;background:${typeColors[i]}"></div></div>
+        <div class="bar-val">${t.count}</div>
+      </div>`;
+  });
+
+  renderReport(reportData);
+});
+
+function filterReport() {
+  const q = document.getElementById('repSearch').value.toLowerCase();
+  renderReport(reportData.filter(s => s.name.toLowerCase().includes(q) || s.department.toLowerCase().includes(q) || s.employeeId.toLowerCase().includes(q)));
+}
+
+function renderReport(list) {
+  const tbody = document.getElementById('reportTable');
+  tbody.innerHTML = '';
+  list.forEach(s => {
+    tbody.innerHTML += `<tr>
+      <td><div class="table-staff-cell">
+        <div class="t-avatar" style="background:${stringToColor(s.name)}">${initials(s.name)}</div>
+        <span>${s.name}</span>
+      </div></td>
+      <td>${s.employeeId}</td><td>${s.department}</td><td>${s.designation}</td>
+      <td><span class="type-tag">${s.type}</span></td>
+      <td><span class="status-badge ${(s.status||'').toLowerCase().replace(' ','-')}">${s.status}</span></td>
+      <td>${s.joinDate ? formatDate(s.joinDate) : '—'}</td>
+    </tr>`;
+  });
+}
+
+function exportCSV() {
+  const headers = ['Name','Employee ID','Department','Designation','Type','Status','Email','Phone','Join Date'];
+  const rows = reportData.map(s => [s.name, s.employeeId, s.department, s.designation, s.type, s.status, s.email, s.phone, s.joinDate]);
+  const csv = [headers, ...rows].map(r => r.map(v => `"${v||''}"`).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  a.download = 'staff-report.csv';
+  a.click();
+  showToast('CSV exported successfully!', 'success');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Staff Profile | StaffHub</title>
+  <link rel="stylesheet" href="styles.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon"><i class="fas fa-graduation-cap"></i></div>
+    <div class="logo-text">Staff<span>Hub</span></div>
+  </div>
+  <nav class="sidebar-nav">
+    <a href="index.html" class="nav-item"><i class="fas fa-th-large"></i><span>Dashboard</span></a>
+    <a href="staff-list.html" class="nav-item active"><i class="fas fa-users"></i><span>Staff Directory</span></a>
+    <a href="add-staff.html" class="nav-item"><i class="fas fa-user-plus"></i><span>Add Staff</span></a>
+    <a href="departments.html" class="nav-item"><i class="fas fa-sitemap"></i><span>Departments</span></a>
+    <a href="reports.html" class="nav-item"><i class="fas fa-chart-bar"></i><span>Reports</span></a>
+    <a href="settings.html" class="nav-item"><i class="fas fa-cog"></i><span>Settings</span></a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="admin-info">
+      <div class="admin-avatar">A</div>
+      <div>
+        <div class="admin-name">Admin User</div>
+        <div class="admin-role">Super Admin</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<div class="main-content">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+      <div class="page-title">
+        <h1 id="profilePageTitle">Staff Profile</h1>
+        <p>Full staff details and information</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <a href="staff-list.html" class="btn-secondary"><i class="fas fa-arrow-left"></i> Back</a>
+      <a href="#" id="editBtn" class="btn-primary"><i class="fas fa-edit"></i> Edit Profile</a>
+    </div>
+  </header>
+
+  <div class="content-area" id="profileContent">
+    <div class="profile-layout">
+      <!-- Left Panel -->
+      <div class="profile-left">
+        <div class="card profile-card">
+          <div class="profile-avatar-wrap">
+            <div class="profile-avatar" id="profAvatar"></div>
+            <div>
+              <h2 id="profName"></h2>
+              <p id="profDesig"></p>
+              <span class="status-badge" id="profStatus"></span>
+            </div>
+          </div>
+          <div class="profile-contact">
+            <div class="contact-row"><i class="fas fa-envelope"></i><span id="profEmail"></span></div>
+            <div class="contact-row"><i class="fas fa-phone"></i><span id="profPhone"></span></div>
+            <div class="contact-row"><i class="fas fa-building"></i><span id="profDept"></span></div>
+            <div class="contact-row"><i class="fas fa-id-card"></i><span id="profId"></span></div>
+            <div class="contact-row"><i class="fas fa-calendar"></i><span id="profJoin"></span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2>Expertise</h2></div>
+          <div class="expertise-tags" id="expertiseTags"></div>
+        </div>
+      </div>
+
+      <!-- Right Panel -->
+      <div class="profile-right">
+        <!-- Tabs -->
+        <div class="tab-bar">
+          <button class="tab-btn active" onclick="showTab('about')">About</button>
+          <button class="tab-btn" onclick="showTab('academic')">Academic</button>
+          <button class="tab-btn" onclick="showTab('publications')">Publications</button>
+        </div>
+
+        <!-- About Tab -->
+        <div class="tab-panel active card" id="tab-about">
+          <div class="form-section-title"><i class="fas fa-user"></i> Personal Information</div>
+          <div class="info-grid">
+            <div class="info-item"><span class="info-label">Date of Birth</span><span class="info-val" id="profDob">—</span></div>
+            <div class="info-item"><span class="info-label">Gender</span><span class="info-val" id="profGender">—</span></div>
+            <div class="info-item"><span class="info-label">Staff Type</span><span class="info-val" id="profType">—</span></div>
+            <div class="info-item"><span class="info-label">Salary</span><span class="info-val" id="profSalary">—</span></div>
+            <div class="info-item full"><span class="info-label">Address</span><span class="info-val" id="profAddress">—</span></div>
+          </div>
+          <div class="form-section-title" style="margin-top:1.5rem"><i class="fas fa-align-left"></i> Bio</div>
+          <p class="profile-bio" id="profBio">—</p>
+        </div>
+
+        <!-- Academic Tab -->
+        <div class="tab-panel card hidden" id="tab-academic">
+          <div class="form-section-title"><i class="fas fa-graduation-cap"></i> Academic Qualifications</div>
+          <div class="info-grid">
+            <div class="info-item"><span class="info-label">Highest Qualification</span><span class="info-val" id="profQual">—</span></div>
+            <div class="info-item"><span class="info-label">Specialization</span><span class="info-val" id="profSpec">—</span></div>
+            <div class="info-item"><span class="info-label">Department</span><span class="info-val" id="profDept2">—</span></div>
+            <div class="info-item"><span class="info-label">Designation</span><span class="info-val" id="profDesig2">—</span></div>
+          </div>
+        </div>
+
+        <!-- Publications Tab -->
+        <div class="tab-panel card hidden" id="tab-publications">
+          <div class="form-section-title"><i class="fas fa-book"></i> Publications & Research</div>
+          <p class="profile-bio" id="profPubs">No publications recorded.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const params = new URLSearchParams(location.search);
+  const id = parseInt(params.get('id'));
+  const staff = getStaff().find(s => s.id === id);
+
+  if(!staff) { document.getElementById('profileContent').innerHTML = '<div class="card" style="text-align:center;padding:3rem"><i class="fas fa-user-slash" style="font-size:3rem;opacity:.3"></i><p>Staff member not found.</p></div>'; return; }
+
+  document.getElementById('profilePageTitle').textContent = staff.name;
+  document.getElementById('editBtn').href = `edit-staff.html?id=${staff.id}`;
+
+  const av = document.getElementById('profAvatar');
+  av.textContent = initials(staff.name);
+  av.style.background = stringToColor(staff.name);
+  av.style.fontSize = '2.5rem';
+
+  document.getElementById('profName').textContent = staff.name;
+  document.getElementById('profDesig').textContent = staff.designation;
+  const sb = document.getElementById('profStatus');
+  sb.textContent = staff.status;
+  sb.className = 'status-badge ' + (staff.status||'').toLowerCase().replace(' ','-');
+
+  document.getElementById('profEmail').textContent = staff.email || '—';
+  document.getElementById('profPhone').textContent = staff.phone || '—';
+  document.getElementById('profDept').textContent = staff.department || '—';
+  document.getElementById('profId').textContent = staff.employeeId || '—';
+  document.getElementById('profJoin').textContent = staff.joinDate ? formatDate(staff.joinDate) : '—';
+
+  // Tags
+  const tags = document.getElementById('expertiseTags');
+  (staff.expertise || '').split(',').filter(Boolean).forEach(t => {
+    tags.innerHTML += `<span class="exp-tag">${t.trim()}</span>`;
+  });
+  if(!tags.innerHTML) tags.innerHTML = '<span style="opacity:.5">No expertise listed</span>';
+
+  // About
+  document.getElementById('profDob').textContent = staff.dob ? formatDate(staff.dob) : '—';
+  document.getElementById('profGender').textContent = staff.gender || '—';
+  document.getElementById('profType').textContent = staff.type || '—';
+  document.getElementById('profSalary').textContent = staff.salary ? '₹' + parseInt(staff.salary).toLocaleString() : '—';
+  document.getElementById('profAddress').textContent = staff.address || '—';
+  document.getElementById('profBio').textContent = staff.bio || 'No bio provided.';
+
+  // Academic
+  document.getElementById('profQual').textContent = staff.qualification || '—';
+  document.getElementById('profSpec').textContent = staff.specialization || '—';
+  document.getElementById('profDept2').textContent = staff.department || '—';
+  document.getElementById('profDesig2').textContent = staff.designation || '—';
+
+  // Publications
+  document.getElementById('profPubs').textContent = staff.publications || 'No publications recorded.';
+});
+
+function showTab(name) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.remove('hidden');
+  event.target.classList.add('active');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Departments | StaffHub</title>
+  <link rel="stylesheet" href="styles.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon"><i class="fas fa-graduation-cap"></i></div>
+    <div class="logo-text">Staff<span>Hub</span></div>
+  </div>
+  <nav class="sidebar-nav">
+    <a href="index.html" class="nav-item"><i class="fas fa-th-large"></i><span>Dashboard</span></a>
+    <a href="staff-list.html" class="nav-item"><i class="fas fa-users"></i><span>Staff Directory</span></a>
+    <a href="add-staff.html" class="nav-item"><i class="fas fa-user-plus"></i><span>Add Staff</span></a>
+    <a href="departments.html" class="nav-item active"><i class="fas fa-sitemap"></i><span>Departments</span></a>
+    <a href="reports.html" class="nav-item"><i class="fas fa-chart-bar"></i><span>Reports</span></a>
+    <a href="settings.html" class="nav-item"><i class="fas fa-cog"></i><span>Settings</span></a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="admin-info">
+      <div class="admin-avatar">A</div>
+      <div>
+        <div class="admin-name">Admin User</div>
+        <div class="admin-role">Super Admin</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<div class="main-content">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+      <div class="page-title">
+        <h1>Departments</h1>
+        <p>Manage college departments</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button class="btn-primary" onclick="openModal()"><i class="fas fa-plus"></i> Add Department</button>
+    </div>
+  </header>
+
+  <div class="content-area">
+    <div class="dept-cards-grid" id="deptCards"></div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay hidden" id="deptModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modalTitle">Add Department</h2>
+      <button onclick="closeModal()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label>Department Name <span class="req">*</span></label><input type="text" id="deptName" placeholder="e.g. Computer Science"/></div>
+      <div class="form-group"><label>Head of Department</label><input type="text" id="deptHead" placeholder="e.g. Dr. Anand Kumar"/></div>
+      <div class="form-group"><label>Description</label><textarea id="deptDesc" rows="3" placeholder="Brief about the department..."></textarea></div>
+      <div class="form-group"><label>Color Accent</label><input type="color" id="deptColor" value="#2C5F8A"/></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn-primary" onclick="saveDept()">Save Department</button>
+    </div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>
+let editingDeptId = null;
+
+document.addEventListener('DOMContentLoaded', renderDepts);
+
+function renderDepts() {
+  const depts = getDepartments();
+  const staff = getStaff();
+  const container = document.getElementById('deptCards');
+  container.innerHTML = '';
+
+  depts.forEach((d, i) => {
+    const count = staff.filter(s => s.department === d.name).length;
+    const card = document.createElement('div');
+    card.className = 'dept-card-item card';
+    card.style.animationDelay = `${i*0.07}s`;
+    card.innerHTML = `
+      <div class="dept-card-top" style="background:${d.color}20;border-left:4px solid ${d.color}">
+        <div class="dept-icon" style="background:${d.color}"><i class="fas fa-building"></i></div>
+        <div class="dept-card-actions">
+          <button onclick="editDept(${d.id})" class="icon-btn edit"><i class="fas fa-edit"></i></button>
+          <button onclick="deleteDept(${d.id})" class="icon-btn del"><i class="fas fa-trash"></i></button>
+        </div>
+      </div>
+      <div class="dept-card-body">
+        <h3>${d.name}</h3>
+        <p class="dept-hod"><i class="fas fa-user-tie"></i> ${d.head || 'No HOD assigned'}</p>
+        <p class="dept-desc">${d.description || 'No description.'}</p>
+        <div class="dept-stat"><span>${count} staff members</span><a href="staff-list.html" class="card-link">View →</a></div>
+      </div>`;
+    container.appendChild(card);
+  });
+
+  if(!depts.length) container.innerHTML = '<div class="card" style="text-align:center;padding:3rem;grid-column:1/-1"><i class="fas fa-sitemap" style="font-size:3rem;opacity:.2"></i><p>No departments added yet.</p></div>';
+}
+
+function openModal(dept = null) {
+  editingDeptId = dept ? dept.id : null;
+  document.getElementById('modalTitle').textContent = dept ? 'Edit Department' : 'Add Department';
+  document.getElementById('deptName').value = dept ? dept.name : '';
+  document.getElementById('deptHead').value = dept ? dept.head : '';
+  document.getElementById('deptDesc').value = dept ? dept.description : '';
+  document.getElementById('deptColor').value = dept ? dept.color : '#2C5F8A';
+  document.getElementById('deptModal').classList.remove('hidden');
+}
+
+function closeModal() {
+  document.getElementById('deptModal').classList.add('hidden');
+  editingDeptId = null;
+}
+
+function editDept(id) {
+  const dept = getDepartments().find(d => d.id === id);
+  if(dept) openModal(dept);
+}
+
+function deleteDept(id) {
+  if(!confirm('Delete this department?')) return;
+  let depts = getDepartments().filter(d => d.id !== id);
+  saveDepartments(depts);
+  renderDepts();
+  showToast('Department deleted.', 'success');
+}
+
+function saveDept() {
+  const name = document.getElementById('deptName').value.trim();
+  if(!name) { showToast('Department name is required.', 'error'); return; }
+  let depts = getDepartments();
+  if(editingDeptId) {
+    depts = depts.map(d => d.id === editingDeptId ? { ...d, name, head: document.getElementById('deptHead').value, description: document.getElementById('deptDesc').value, color: document.getElementById('deptColor').value } : d);
+    showToast('Department updated.', 'success');
+  } else {
+    depts.push({ id: Date.now(), name, head: document.getElementById('deptHead').value, description: document.getElementById('deptDesc').value, color: document.getElementById('deptColor').value });
+    showToast('Department added.', 'success');
+  }
+  saveDepartments(depts);
+  closeModal();
+  renderDepts();
+}
+</script>
+</body>
+</html>
